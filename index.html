@@ -21,7 +21,7 @@
   <meta name="author" content="Keshav Gupta">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <link rel="stylesheet" type="text/css" href="stylesheet.css">
+  <link rel="stylesheet" type="text/css" href="stylesheet.css?v=3">
   <link rel="icon" type="image/png" href="images/seal_icon.png">
 </head>
 
@@ -81,23 +81,14 @@
         <table style="width:100%;border:0px;border-spacing:0px;border-collapse:separate;margin-right:auto;margin-left:auto;"><tbody>
           
         <!-- NERFIFY -->
-          <tr onmouseout="ff_stop()" onmouseover="ff_start()">
+          <tr>
             <td style="padding:20px;width:25%;vertical-align:middle">
               <div class="one">
-                <div class="two" id='ff_image'>
-                  <img src='images/nerfify.png' width="180"></div>
-                <img src='images/nerfify.png' width="180">
+                <div class="teaser" style="width:180px">
+                  <img src='images/nerfify.png' width="180" alt="NERFIFY teaser">
+                  <video muted loop playsinline preload="none" src="images/nerfify_clip.mp4" aria-label="NERFIFY preview clip"></video>
+                </div>
               </div>
-              <script type="text/javascript">
-                function ff_start() {
-                  document.getElementById('ff_image').style.opacity = "1";
-                }
-
-                function ff_stop() {
-                  document.getElementById('ff_image').style.opacity = "0";
-                }
-                ff_stop()
-              </script>
             </td>
             
             <td style="padding:20px;width:75%;vertical-align:middle">
@@ -127,23 +118,14 @@
           </tr>
 
           <!--  -->
-          <tr onmouseout="ff_stop()" onmouseover="ff_start()">
+          <tr>
             <td style="padding:20px;width:25%;vertical-align:middle">
               <div class="one">
-                <div class="two" id='ff_image'>
-                  <img src='images/symgs.png' width="180"></div>
-                <img src='images/symgs.png' width="180">
+                <div class="teaser" style="width:180px">
+                  <img src='images/symgs.png' width="180" alt="SymGS teaser">
+                  <video muted loop playsinline preload="none" src="images/symgs_clip.mp4" aria-label="SymGS preview clip"></video>
+                </div>
               </div>
-              <script type="text/javascript">
-                function ff_start() {
-                  document.getElementById('ff_image').style.opacity = "1";
-                }
-
-                function ff_stop() {
-                  document.getElementById('ff_image').style.opacity = "0";
-                }
-                ff_stop()
-              </script>
             </td>
             
             <td style="padding:20px;width:75%;vertical-align:middle">
@@ -175,23 +157,14 @@
           </tr>
 
           <!--  -->
-          <tr onmouseout="ff_stop()" onmouseover="ff_start()">
+          <tr>
             <td style="padding:20px;width:25%;vertical-align:middle">
               <div class="one">
-                <div class="two" id='ff_image'>
-                  <img src='images/iros_teaser.png' width="180"></div>
-                <img src='images/iros_teaser.png' width="180">
+                <div class="teaser" style="width:180px">
+                  <img src='images/iros_teaser.png' width="180" alt="Diffusion-FS teaser">
+                  <video muted loop playsinline preload="none" src="images/diffusionfs_clip.mp4" aria-label="Diffusion-FS preview clip"></video>
+                </div>
               </div>
-              <script type="text/javascript">
-                function ff_start() {
-                  document.getElementById('ff_image').style.opacity = "1";
-                }
-
-                function ff_stop() {
-                  document.getElementById('ff_image').style.opacity = "0";
-                }
-                ff_stop()
-              </script>
             </td>
             
             <td style="padding:20px;width:75%;vertical-align:middle">
@@ -223,23 +196,14 @@
         <!--  -->
 
           <!--  -->
-          <tr onmouseout="ff_stop()" onmouseover="ff_start()">
+          <tr>
             <td style="padding:20px;width:25%;vertical-align:middle">
               <div class="one">
-                <div class="two" id='ff_image'>
-                  <img src='images/dashcop_teaser.png' width="160"></div>
-                <img src='images/dashcop_teaser.png' width="160">
+                <div class="teaser" style="width:160px">
+                  <img src='images/dashcop_teaser.png' width="160" alt="DashCop teaser">
+                  <video muted loop playsinline preload="none" src="images/dashcop_clip.mp4" style="object-fit:fill" aria-label="DashCop preview clip"></video>
+                </div>
               </div>
-              <script type="text/javascript">
-                function ff_start() {
-                  document.getElementById('ff_image').style.opacity = "1";
-                }
-
-                function ff_stop() {
-                  document.getElementById('ff_image').style.opacity = "0";
-                }
-                ff_stop()
-              </script>
             </td>
             
             <td style="padding:20px;width:75%;vertical-align:middle">
@@ -326,6 +290,14 @@
           <p align="right">Template stolen from <a href="https://jonbarron.info">Jon Barron</a></p>
         </div>
 
+  <script>
+    // Play each project's clip while the pointer is anywhere on that project's row.
+    document.querySelectorAll('.teaser video').forEach(function (v) {
+      var row = v.closest('tr');
+      row.addEventListener('mouseenter', function () { v.play().catch(function () {}); });
+      row.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
+    });
+  </script>
   <script src="parallax.js" defer></script>
 </body>
 
