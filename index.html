@@ -21,7 +21,17 @@
   <meta name="author" content="Keshav Gupta">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <link rel="stylesheet" type="text/css" href="stylesheet.css?v=3">
+  <link rel="stylesheet" type="text/css" href="stylesheet.css?v=4">
+  <!-- Used only by the "Explore in 3D" viewer, which loads on demand. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+        "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"
+      }
+    }
+  </script>
   <link rel="icon" type="image/png" href="images/seal_icon.png">
 </head>
 
@@ -54,7 +64,10 @@
               </p>
             </td>
             <td style="padding:2.5%;width:40%;max-width:40%">
-              <a href="images/linkedin_photo.jpeg"><img style="width:100%;max-width:100%" alt="profile photo" src="images/linkedin_photo.jpeg" data-depth="images/linkedin_photo_depth.png" class="hoverZoomLink"></a>
+              <div class="photo-wrap">
+                <a href="images/linkedin_photo.jpeg"><img style="width:100%;max-width:100%" alt="profile photo" src="images/linkedin_photo.jpeg" data-depth="images/linkedin_photo_depth.png?v=2" data-normals="images/linkedin_photo_normals.jpg" class="hoverZoomLink"></a>
+                <button type="button" class="enter-3d" data-scene="images/linkedin_photo_scene.spz" hidden>Explore in 3D</button>
+              </div>
             </td>
           </tr>
         </tbody></table>
@@ -298,7 +311,26 @@
       row.addEventListener('mouseleave', function () { v.pause(); v.currentTime = 0; });
     });
   </script>
-  <script src="parallax.js" defer></script>
+  <script src="parallax.js?v=6" defer></script>
+  <script>
+    // "Explore in 3D" opens a small navigable scene; its code and data load only on click.
+    (function () {
+      var btn = document.querySelector('.enter-3d');
+      if (!btn || !window.WebGL2RenderingContext) return;
+      var label = btn.textContent;
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        btn.disabled = true;
+        btn.textContent = 'Loading…';
+        import('./world.js?v=1').then(function (m) {
+          m.openWorld(btn.getAttribute('data-scene'));
+          btn.textContent = label;
+        }, function () {
+          btn.textContent = '3D unavailable';
+        }).then(function () { btn.disabled = false; });
+      });
+    })();
+  </script>
 </body>
 
 </html>

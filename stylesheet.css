@@ -153,3 +153,33 @@ span.highlight {
 tr:hover > td > .one > .teaser video {
   opacity: 1;
 }
+
+/* Profile photo: wrapper for the interactive canvas and the "Explore in 3D" button. */
+.photo-wrap {
+  position: relative;
+}
+
+.photo-wrap a,
+.photo-wrap img {
+  display: block;
+}
+
+.enter-3d {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(20, 18, 24, .6);
+  color: #fff;
+  font-family: 'Lato', Verdana, Helvetica, sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background .15s ease-in-out;
+}
+
+.enter-3d:hover,
+.enter-3d:focus-visible {
+  background: rgba(20, 18, 24, .88);
+}
