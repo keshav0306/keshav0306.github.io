@@ -183,3 +183,22 @@ tr:hover > td > .one > .teaser video {
 .enter-3d:focus-visible {
   background: rgba(20, 18, 24, .88);
 }
+
+/* News: one line per item, date in a fixed left column */
+.news {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.news li {
+  display: flex;
+  gap: 14px;
+  padding: 3px 0;
+}
+
+.news-date {
+  flex: 0 0 62px;
+  color: #777;
+  white-space: nowrap;
+}
