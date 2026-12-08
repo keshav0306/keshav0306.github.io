@@ -332,7 +332,7 @@
       btn.addEventListener('click', function () {
         btn.disabled = true;
         btn.textContent = 'Loading…';
-        import('./world.js?v=3').then(function (m) {
+        import('./world.js?v=4').then(function (m) {
           m.openWorld(btn.getAttribute('data-scene'));
           btn.textContent = label;
         }, function () {
