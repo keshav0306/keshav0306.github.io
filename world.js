@@ -45,7 +45,15 @@ var PLACES = {
   },
   ucsd: {
     kind: 'album', title: 'UC San Diego',
-    photos: [{ file: 'journey/ucsd_torrey_pines.jpg', text: 'Master\'s student since September 2025. With friends at Torrey Pines.' }],
+    photos: [
+      { file: 'journey/ucsd_cse.jpg', text: 'CSE at UCSD.' },
+      { file: 'journey/ucsd_neurips.jpg', text: 'Attended NeurIPS 2025.' },
+      { file: 'journey/ucsd_beach.jpg', text: 'Occasional runs to the beach!' },
+      { file: 'journey/ucsd_hinton.jpg', text: 'Geoffrey Hinton at NeurIPS ❤️' },
+      { file: 'journey/ucsd_ramen.jpg', text: 'Ramen with friends.' },
+      { file: 'journey/ucsd_bear.jpg', text: 'The CSE bear\'s birthday.' },
+      { file: 'journey/ucsd_torrey_pines.jpg', text: 'With friends at Torrey Pines.' }
+    ],
     links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
   },
   singapore: {
@@ -139,8 +147,10 @@ var CSS =
   'background:rgba(20,18,26,.6);color:#fff;font:24px/36px Lato,Verdana,sans-serif;cursor:pointer;}' +
   '.world-step:hover,.world-step:focus-visible{background:rgba(20,18,26,.92);outline:none;}' +
   '.world-step.prev{left:12px;}.world-step.next{right:12px;}' +
-  '.world-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;padding:5px;border-radius:9px;background:rgba(20,18,26,.6);}' +
-  '.world-thumb{width:50px;height:38px;padding:0;border:2px solid transparent;border-radius:5px;' +
+  '.world-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;padding:5px;border-radius:9px;background:rgba(20,18,26,.6);' +
+  'max-width:calc(100% - 160px);box-sizing:border-box;overflow-x:auto;scrollbar-width:none;touch-action:pan-x;}' +
+  '.world-thumbs::-webkit-scrollbar{display:none;}' +
+  '.world-thumb{flex:none;width:50px;height:38px;padding:0;border:2px solid transparent;border-radius:5px;touch-action:pan-x;' +
   'background:#000 center/cover no-repeat;cursor:pointer;opacity:.6;}' +
   '.world-thumb:hover,.world-thumb:focus-visible{opacity:1;outline:none;}' +
   '.world-thumb.on{opacity:1;border-color:#ffc56b;}' +
@@ -505,6 +515,11 @@ function build(base) {
     Array.prototype.forEach.call(thumbs.children, function (b, k) {
       b.classList.toggle('on', k === shot);
       b.setAttribute('aria-current', k === shot ? 'true' : 'false');
+      if (k === shot) {                       // keep the chosen small picture in view when the row scrolls
+        var room = thumbs.clientWidth, left = b.offsetLeft - 5, right = b.offsetLeft + b.offsetWidth + 5;
+        if (left < thumbs.scrollLeft) thumbs.scrollLeft = left;
+        else if (right > thumbs.scrollLeft + room) thumbs.scrollLeft = right - room;
+      }
     });
     if (!busy) dress(here);
   }
