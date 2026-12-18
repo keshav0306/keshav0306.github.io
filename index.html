@@ -111,7 +111,7 @@
               <div class="one">
                 <div class="teaser" style="width:180px">
                   <img src='images/carlagen4d.jpg' width="180" alt="CARLAGen4D teaser: a generated town whose roads spell ICLR">
-                  <video muted loop playsinline preload="none" src="images/carlagen4d_clip.mp4" aria-label="CARLAGen4D preview clip"></video>
+                  <video muted loop playsinline preload="none" src="images/carlagen4d_clip.mp4?v=2" aria-label="CARLAGen4D preview clip"></video>
                 </div>
               </div>
             </td>
@@ -367,7 +367,7 @@
       btn.addEventListener('click', function () {
         btn.disabled = true;
         btn.textContent = 'Loading…';
-        import('./world.js?v=6').then(function (m) {
+        import('./world.js?v=8').then(function (m) {
           m.openWorld(btn.getAttribute('data-scene'));
           btn.textContent = label;
         }, function () {

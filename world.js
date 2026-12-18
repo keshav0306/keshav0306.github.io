@@ -21,6 +21,7 @@ import { SparkRenderer, SplatMesh, dyno } from '@sparkjsdev/spark';
 var PLACES = {
   studio: {
     kind: 'walk', file: 'linkedin_photo_room.spz', backdrop: '#e9e7ea', roam: 0.55,
+    credit: 'Photo Credit - LinkedIn at National Intern Day',
     start: { yaw: 0, pitch: -11.3 }, arrive: { moon: { yaw: 14, pitch: -4 } },
     links: [{ to: 'moon', label: 'Step outside', how: 'door', at: [-148, -1, 3.0] }]
   },
@@ -130,6 +131,7 @@ var CSS =
   'background:rgba(20,18,26,.66);color:#fff;font:13px/1.45 Lato,Verdana,Helvetica,sans-serif;pointer-events:none;}' +
   '.world-title b{display:block;font-size:15px;}' +
   '.world-title span{color:#d5d1dc;}' +
+  '.world-title.world-credit{padding:5px 10px;border-radius:8px;font-size:12px;}' +
   '.world-caption{margin-top:12px;max-width:min(94vw,780px);text-align:center;color:#d9d5df;' +
   'font:13px Lato,Verdana,Helvetica,sans-serif;line-height:1.5;}' +
   '.world-caption span{color:#a49fad;}' +
@@ -434,8 +436,11 @@ function build(base) {
     if (place.kind === 'globe') STOPS.forEach(function (stop, k) {
       button(stops, '<b>' + (k + 1) + '</b>' + stop.name + '<small>' + stop.where + '</small>', function () { travel(visit(stop)); });
     });
-    title.innerHTML = place.title ? '<b>' + place.title + '</b><span>' + place.text + '</span>' : '';
-    title.hidden = !place.title;
+    // top left: a stop's name and line, or the credit for the photo a scene is built around
+    title.innerHTML = place.title ? '<b>' + place.title + '</b><span>' + place.text + '</span>'
+      : place.credit ? '<span>' + place.credit + '</span>' : '';
+    title.classList.toggle('world-credit', !place.title && !!place.credit);
+    title.hidden = !place.title && !place.credit;
     stops.hidden = place.kind !== 'globe';
     nav.hidden = false;
     caption.innerHTML = HELP[place.kind][0] + '<br><span>' + HELP[place.kind][1] + '</span>';
