@@ -3,7 +3,7 @@
 // photo studio, and a patch of the Moon outside the studio's door, each as a 360-degree panorama. Those were
 // lifted to 3D Gaussian splats (SHARP), merged with the photo's own reconstruction and stored as .spz files,
 // which Spark renders on three.js. From the Moon one can fly to the Earth and drop in on the places of my
-// journey so far; each of those is a real photo, lifted to 3D the same way.
+// journey so far; each of those opens a small album of photos.
 // This module is imported on demand: nothing loads until a visitor asks.
 import * as THREE from 'three';
 import { SparkRenderer, SplatMesh, dyno } from '@sparkjsdev/spark';
@@ -13,9 +13,7 @@ import { SparkRenderer, SplatMesh, dyno } from '@sparkjsdev/spark';
 //           from; `roam` is how far (m) one can walk from it. Angles are in degrees: yaw grows to the right of
 //           the starting direction, pitch grows upward. `arrive` is the view on coming in from another place.
 //   globe:  the Earth seen from orbit, with a pin for every stop.
-//   memory: a real photo lifted to 3D, seen from where the camera stood. `size` and `focal` (35 mm equivalent)
-//           describe the photo; `focus` is how far away (m) its subject is and `sway` how many degrees the
-//           view may swing around it before the lift stops holding up.
+//   album:  the photos of one stop, shown flat, one at a time. Each has its own line of text.
 // A link leads to another place: `at` (yaw, pitch, distance) puts a marker in a walk scene; `how` is the
 // kind of transition (door, warp, dive, fade).
 var PLACES = {
@@ -32,35 +30,46 @@ var PLACES = {
             { to: 'earth', label: 'Fly to Earth', how: 'warp', at: [-1, 25, 60] }]
   },
   earth: {
-    kind: 'globe', backdrop: '#000000', map: 'earth_2048.jpg',
-    title: 'Earth', text: 'Three stops on my journey so far. Turn the globe and pick one.',
+    kind: 'globe', backdrop: '#000000', map: 'earth_2048.jpg', title: 'Earth',
     links: [{ to: 'moon', label: 'Back to the Moon', how: 'warp' }]
   },
-  jc: {
-    kind: 'memory', file: 'journey_jc.spz', glow: 'journey_jc_bg.jpg', size: [1024, 768], focal: 26, focus: 4.6, sway: 7,
-    title: 'IIIT Hyderabad', text: 'Where I did my undergrad (class of 2025). With friends at the juice canteen.',
-    links: [{ to: 'cvit', label: 'Next: CVIT', how: 'fade' }, { to: 'earth', label: 'Back to orbit', how: 'fade' }]
-  },
-  cvit: {
-    kind: 'memory', file: 'journey_cvit.spz', glow: 'journey_cvit_bg.jpg', size: [1024, 768], focal: 30, focus: 1.9, sway: 3,
-    title: 'IIIT Hyderabad · CVIT', text: 'Pizza night with friends at CVIT.',
-    links: [{ to: 'jc', label: 'Back to the juice canteen', how: 'fade' }, { to: 'earth', label: 'Back to orbit', how: 'fade' }]
+  iiith: {
+    kind: 'album', title: 'IIIT Hyderabad',
+    photos: [
+      { file: 'journey/iiith_graduation.jpg', text: 'Where I did my undergrad (class of 2025). At graduation, with my advisor Dr. Ravi Kiran.' },
+      { file: 'journey/iiith_madhava_krishna.jpg', text: 'With Dr. Madhava Krishna of the Robotics Research Center.' },
+      { file: 'journey/iiith_juice_canteen.jpg', text: 'With friends at the juice canteen.' },
+      { file: 'journey/iiith_cvit.jpg', text: 'Pizza night with friends at CVIT.' }
+    ],
+    links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
   },
   ucsd: {
-    kind: 'memory', file: 'journey_ucsd.spz', glow: 'journey_ucsd_bg.jpg', size: [1024, 768], focal: 23, focus: 1.0, sway: 3,
-    title: 'UC San Diego', text: 'Master\'s student since September 2025. With friends at Torrey Pines.',
+    kind: 'album', title: 'UC San Diego',
+    photos: [{ file: 'journey/ucsd_torrey_pines.jpg', text: 'Master\'s student since September 2025. With friends at Torrey Pines.' }],
+    links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
+  },
+  singapore: {
+    kind: 'album', title: 'AAAI 2026 · Singapore',
+    photos: [{ file: 'journey/aaai_singapore.jpg', text: 'Presenting SymGS with my co-authors Akshat and Shreyas.' }],
+    links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
+  },
+  denver: {
+    kind: 'album', title: 'CVPR 2026 · Denver',
+    photos: [{ file: 'journey/cvpr_denver.jpg', text: 'NERFIFY was a Highlight here. With Ashok Elluswamy, VP of AI at Tesla.' }],
     links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
   },
   linkedin: {
-    kind: 'memory', file: 'journey_linkedin.spz', glow: 'journey_linkedin_bg.jpg', size: [768, 1024], focal: 24, focus: 4.4, sway: 7,
-    title: 'LinkedIn', text: 'Summer 2026 internship on the Learning AI team. With family at the office.',
+    kind: 'album', title: 'LinkedIn',
+    photos: [{ file: 'journey/linkedin_office.jpg', text: 'Summer 2026 internship on the Learning AI team. With family at the office.' }],
     links: [{ to: 'earth', label: 'Back to orbit', how: 'fade' }]
   }
 };
 // The stops on the globe, in the order they happened.
 var STOPS = [
-  { to: 'jc', name: 'IIIT Hyderabad', where: 'Hyderabad, India', lat: 17.445, lon: 78.349, anchor: [-0.1, 0.5] },
+  { to: 'iiith', name: 'IIIT Hyderabad', where: 'Hyderabad, India', lat: 17.445, lon: 78.349, anchor: [-0.1, 0.5] },
   { to: 'ucsd', name: 'UC San Diego', where: 'San Diego, USA', lat: 32.88, lon: -117.234, anchor: [-0.1, 1.15] },
+  { to: 'singapore', name: 'AAAI 2026', where: 'Singapore', lat: 1.335, lon: 103.96, anchor: [-0.1, 0.5] },
+  { to: 'denver', name: 'CVPR 2026', where: 'Denver, USA', lat: 39.743, lon: -104.997, anchor: [-0.1, -0.15] },
   { to: 'linkedin', name: 'LinkedIn', where: 'Bay Area, USA', lat: 37.39, lon: -122.03, anchor: [1.1, -0.15] }
 ];
 // What moves on its own. Each entry bends the splats found in a window of directions and distances (as seen
@@ -118,7 +127,24 @@ var CSS =
   '.world-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;}' +
   '.world-note{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;' +
   'color:#3b3740;font:14px Lato,Verdana,Helvetica,sans-serif;pointer-events:none;}' +
-  '.world-glow{position:absolute;inset:-12%;background:#000 center/cover no-repeat;filter:blur(26px) brightness(.5);display:none;}' +
+  '.world-stage.flat,.world-stage.flat:active{cursor:default;}' +
+  '.world-album{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:16px;' +
+  'box-sizing:border-box;overflow:hidden;background:#000;}' +
+  '.world-album.on{display:flex;}' +
+  '.world-glow{position:absolute;inset:-12%;background:#000 center/cover no-repeat;filter:blur(26px) brightness(.5);}' +
+  '.world-photo{position:relative;min-width:0;min-height:0;max-width:100%;max-height:100%;object-fit:contain;border-radius:5px;' +
+  'box-shadow:0 8px 34px rgba(0,0,0,.5);opacity:0;transition:opacity .22s ease;user-select:none;-webkit-user-drag:none;}' +
+  '.world-photo.on{opacity:1;}' +
+  '.world-step{position:absolute;top:50%;width:38px;height:38px;margin-top:-19px;padding:0;border:0;border-radius:50%;' +
+  'background:rgba(20,18,26,.6);color:#fff;font:24px/36px Lato,Verdana,sans-serif;cursor:pointer;}' +
+  '.world-step:hover,.world-step:focus-visible{background:rgba(20,18,26,.92);outline:none;}' +
+  '.world-step.prev{left:12px;}.world-step.next{right:12px;}' +
+  '.world-thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;padding:5px;border-radius:9px;background:rgba(20,18,26,.6);}' +
+  '.world-thumb{width:50px;height:38px;padding:0;border:2px solid transparent;border-radius:5px;' +
+  'background:#000 center/cover no-repeat;cursor:pointer;opacity:.6;}' +
+  '.world-thumb:hover,.world-thumb:focus-visible{opacity:1;outline:none;}' +
+  '.world-thumb.on{opacity:1;border-color:#ffc56b;}' +
+  '.world-step[hidden],.world-thumbs[hidden]{display:none;}' +
   '.world-nav{position:absolute;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;max-width:90%;}' +
   '.world-stops{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-start;}' +
   '.world-nav[hidden],.world-stops[hidden],.world-title[hidden]{display:none;}' +
@@ -130,6 +156,7 @@ var CSS =
   '.world-title{position:absolute;left:12px;top:12px;max-width:min(70%,420px);padding:9px 13px;border-radius:10px;' +
   'background:rgba(20,18,26,.66);color:#fff;font:13px/1.45 Lato,Verdana,Helvetica,sans-serif;pointer-events:none;}' +
   '.world-title b{display:block;font-size:15px;}' +
+  '.world-title b small{margin-left:9px;color:#b9b4c2;font-size:11px;font-weight:normal;}' +
   '.world-title span{color:#d5d1dc;}' +
   '.world-title.world-credit{padding:5px 10px;border-radius:8px;font-size:12px;}' +
   '.world-caption{margin-top:12px;max-width:min(94vw,780px);text-align:center;color:#d9d5df;' +
@@ -281,7 +308,6 @@ function build(base) {
   veil.setAttribute('aria-modal', 'true');
   veil.setAttribute('aria-label', '3D places generated around the profile photo');
   var stage = el('div', 'world-stage', veil);
-  var ambient = el('div', 'world-glow', stage);     // a blurred copy of a photo, behind its 3D version
   var note = el('div', 'world-note', stage);
   note.textContent = 'Loading 3D room (10 MB)…';
   var wash = el('div', 'world-flash', stage);
@@ -304,13 +330,27 @@ function build(base) {
       'Turn around to find the camera, take the door to step outside, and fly on to Earth from there. Only the seated ' +
       'portrait is a real photo: the rest was imagined by a generative model and lifted to 3D Gaussian splats.'],
     globe: ['Drag to turn the globe · pick a pin or a stop', 'Earth map: NASA Blue Marble.'],
-    memory: [coarse ? 'Drag to look around the photo' : 'Move the pointer to look around the photo',
-      'A real photo, lifted to 3D Gaussian splats from that single picture.']
+    album: [coarse ? 'Swipe, or tap a small picture, to see the other photos'
+      : 'Scroll, use the arrow keys or pick a small picture to see the other photos']
   };
 
   var renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   stage.insertBefore(renderer.domElement, note);
+
+  // The album of a stop: one photo at a time over a blurred copy of itself, arrows and small pictures to pick from.
+  var album = el('div', 'world-album');
+  stage.insertBefore(album, note);
+  var ambient = el('div', 'world-glow', album);
+  var photo = el('img', 'world-photo', album);
+  photo.draggable = false;
+  var prev = el('button', 'world-step prev', album), next = el('button', 'world-step next', album);
+  var thumbs = el('div', 'world-thumbs', album);
+  prev.type = next.type = 'button';
+  prev.textContent = '‹'; next.textContent = '›';
+  prev.setAttribute('aria-label', 'Previous photo'); next.setAttribute('aria-label', 'Next photo');
+  prev.addEventListener('click', function () { step(-1); });
+  next.addEventListener('click', function () { step(1); });
 
   var scene = new THREE.Scene();
   var camera = new THREE.PerspectiveCamera(62, 1.6, 0.05, 400);
@@ -331,6 +371,9 @@ function build(base) {
 
   // ---- loading: everything is fetched when first needed
   var loaded = {};
+  function picture(url) {
+    return new Promise(function (done, fail) { var im = new Image(); im.onload = done; im.onerror = fail; im.src = url; });
+  }
   function load(name) {
     if (loaded[name]) return loaded[name];
     var place = PLACES[name], item = { things: [] };
@@ -372,10 +415,12 @@ function build(base) {
           new THREE.LineBasicMaterial({ color: '#ffc56b', transparent: true, opacity: 0.85 })));
       }
       item.things = [item.globe, air, dots];
+    } else if (place.kind === 'album') {
+      // ready once the first photo is in; the others follow in the background
+      item.ready = picture(base + place.photos[0].file);
+      item.ready.then(function () { place.photos.slice(1).forEach(function (p) { picture(base + p.file).catch(function () {}); }); }, function () {});
     } else {
-      item.mesh = place.kind === 'walk'
-        ? new SplatMesh({ url: base + place.file, objectModifiers: [mover(MOTION[name], clock)] })
-        : new SplatMesh({ url: base + place.file });
+      item.mesh = new SplatMesh({ url: base + place.file, objectModifiers: [mover(MOTION[name], clock)] });
       item.ready = item.mesh.initialized;
       item.things = [item.mesh];
       item.lights = (LIGHTS[name] || []).map(function (l) {
@@ -403,7 +448,7 @@ function build(base) {
   var yaw = 0, pitch = 0, aimYaw = 0, aimPitch = 0;      // walk: radians, three.js convention (yaw grows left)
   var pos = new THREE.Vector3(), aimPos = new THREE.Vector3(), boost = new THREE.Vector3();
   var spin = 0, tilt = 0, aimSpin = 0, aimTilt = 0, orbit = 3.3, aimOrbit = 3.3;   // globe
-  var swing = new THREE.Vector2(), aimSwing = new THREE.Vector2(), hover = false, zoom = 1, aimZoom = 1;   // memory
+  var shot = 0, scrolled = 0, steppedAt = 0;                                      // album: the photo shown
   var keys = {}, touched = false, busy = false, openedAt = 0, last = 0, pushing = 0;
   var focus = new THREE.Vector3(), ahead = new THREE.Vector3(), toEye = new THREE.Vector3();
 
@@ -412,12 +457,7 @@ function build(base) {
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    var place = here && PLACES[here];
-    if (kind === 'memory') {
-      // show the whole photo, with a little room around it
-      var f = place.focal / 43.27 * Math.hypot(place.size[0], place.size[1]);
-      baseFov = 2 * Math.atan(1.07 * Math.max(place.size[1] / 2 / f, place.size[0] / 2 / f / camera.aspect)) / RAD;
-    } else if (kind === 'globe') baseFov = w >= h ? 45 : 64;
+    if (kind === 'globe') baseFov = w >= h ? 45 : 64;
     else baseFov = w >= h ? 62 : 78;
     setWarp(warp);
   }
@@ -436,20 +476,46 @@ function build(base) {
     if (place.kind === 'globe') STOPS.forEach(function (stop, k) {
       button(stops, '<b>' + (k + 1) + '</b>' + stop.name + '<small>' + stop.where + '</small>', function () { travel(visit(stop)); });
     });
-    // top left: a stop's name and line, or the credit for the photo a scene is built around
-    title.innerHTML = place.title ? '<b>' + place.title + '</b><span>' + place.text + '</span>'
+    // top left: a place's name (for an album, with the line of the photo shown), or the credit for the photo
+    // a scene is built around
+    var many = place.photos && place.photos.length > 1, line = place.photos ? place.photos[shot].text : place.text;
+    title.innerHTML = place.title
+      ? '<b>' + place.title + (many ? '<small>' + (shot + 1) + ' / ' + place.photos.length + '</small>' : '') + '</b>' +
+        (line ? '<span>' + line + '</span>' : '')
       : place.credit ? '<span>' + place.credit + '</span>' : '';
     title.classList.toggle('world-credit', !place.title && !!place.credit);
     title.hidden = !place.title && !place.credit;
     stops.hidden = place.kind !== 'globe';
     nav.hidden = false;
-    caption.innerHTML = HELP[place.kind][0] + '<br><span>' + HELP[place.kind][1] + '</span>';
+    var help = HELP[place.kind];
+    caption.innerHTML = place.photos && !many ? '&nbsp;' : help[0] + (help[1] ? '<br><span>' + help[1] + '</span>' : '');
+  }
+  // Show one photo of the album one is in. The picture changes once it has arrived and the old one has faded.
+  function pick(index) {
+    var place = PLACES[here], count = place.photos.length;
+    shot = (index % count + count) % count;
+    var chosen = place.photos[shot], url = base + chosen.file, name = here;
+    photo.classList.remove('on');
+    Promise.all([picture(url), wait(photo.getAttribute('src') ? 180 : 0)]).then(function () {
+      if (here !== name || PLACES[here].photos[shot] !== chosen) return;       // moved on meanwhile
+      photo.src = url; photo.alt = chosen.text;
+      ambient.style.backgroundImage = 'url("' + url + '")';
+      photo.classList.add('on');
+    }, function () {});
+    Array.prototype.forEach.call(thumbs.children, function (b, k) {
+      b.classList.toggle('on', k === shot);
+      b.setAttribute('aria-current', k === shot ? 'true' : 'false');
+    });
+    if (!busy) dress(here);
+  }
+  function turnPage(by) { step(by); }
+  function step(by) {
+    if (busy || kind !== 'album' || PLACES[here].photos.length < 2) return;
+    touched = true;
+    pick(shot + by);
   }
   function visit(stop) { return { to: stop.to, how: 'dive', stop: stop }; }
-  function stopOf(name) {
-    var first = name === 'cvit' ? 'jc' : name;
-    return STOPS.filter(function (s) { return s.to === first; })[0];
-  }
+  function stopOf(name) { return STOPS.filter(function (s) { return s.to === name; })[0]; }
   // Turn the globe so that a stop faces the viewer (the shorter way round).
   function face(stop, now) {
     var at = onGlobe(stop.lat, stop.lon), turn = -Math.atan2(at.x, at.z) - aimSpin;
@@ -464,11 +530,10 @@ function build(base) {
     here = name; kind = place.kind;
     item.things.forEach(function (o) { scene.add(o); });
     (item.signs || []).forEach(function (s) { s.sign.visible = true; });
-    var see = kind === 'memory';                    // a photo floats over a blurred copy of itself
-    renderer.setClearColor(new THREE.Color(place.backdrop || '#000000'), see ? 0 : 1);
+    renderer.setClearColor(new THREE.Color(place.backdrop || '#000000'), 1);
     stage.style.background = place.backdrop || '#000';
-    ambient.style.display = see ? 'block' : 'none';
-    if (see) ambient.style.backgroundImage = 'url(' + base + place.glow + ')';
+    album.classList.toggle('on', kind === 'album');
+    stage.classList.toggle('flat', kind === 'album');
     if (kind === 'walk') {
       var view = (from && place.arrive[from]) || place.start;
       yaw = aimYaw = -view.yaw * RAD; pitch = aimPitch = view.pitch * RAD;
@@ -477,7 +542,19 @@ function build(base) {
       face(stopOf(from) || STOPS[0], true);
       orbit = aimOrbit = 3.3;
     } else {
-      swing.set(0, 0); aimSwing.set(0, 0); zoom = aimZoom = 1; hover = false;
+      var many = place.photos.length > 1;
+      prev.hidden = next.hidden = thumbs.hidden = !many;
+      thumbs.textContent = '';
+      place.photos.forEach(function (p, k) {
+        var b = el('button', 'world-thumb', thumbs);
+        b.type = 'button';
+        b.style.backgroundImage = 'url("' + base + p.file + '")';
+        b.setAttribute('aria-label', 'Photo ' + (k + 1) + ': ' + p.text);
+        b.addEventListener('click', function () { if (k !== shot) step(k - shot); });
+      });
+      photo.removeAttribute('src'); photo.classList.remove('on'); photo.style.transform = '';
+      scrolled = 0;
+      pick(0);
     }
     dress(name);
     fit();
@@ -560,7 +637,10 @@ function build(base) {
       var back = toward(-(aimYaw / RAD), aimPitch / RAD, 1);
       return tween(1.2, function (p) { setWarp((1 - p) * (1 - p)); boost.copy(back).multiplyScalar(30 * Math.pow(1 - p, 3)); });
     },
-    dive: function () { dim(false); return tween(0.9, function (p) { aimZoom = zoom = 1.12 - 0.12 * ease(p); }); },
+    dive: function () {             // the photo settles into place
+      dim(false);
+      return tween(0.9, function (p) { photo.style.transform = p < 1 ? 'scale(' + (1.06 - 0.06 * ease(p)).toFixed(4) + ')' : ''; });
+    },
     fade: function () {
       dim(false);
       if (kind === 'globe' && !calm) return tween(0.9, function (p) { aimOrbit = orbit = 2.3 + ease(p); });
@@ -597,18 +677,12 @@ function build(base) {
   stage.addEventListener('pointerdown', function (e) {
     if (e.target.closest && e.target.closest('button')) return;
     stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY });
     pinch = 0; moved = 0; touched = true;
   });
   stage.addEventListener('pointermove', function (e) {
     if (busy) return;
     var p = pointers.get(e.pointerId);
-    if (kind === 'memory' && e.pointerType === 'mouse') {       // the view follows the pointer, no button needed
-      var box = stage.getBoundingClientRect(), most = PLACES[here].sway * RAD;
-      aimSwing.set(((e.clientX - box.left) / box.width * 2 - 1) * most, -((e.clientY - box.top) / box.height * 2 - 1) * most * 0.6);
-      hover = true;
-      return;
-    }
     if (!p) return;
     var dx = e.clientX - p.x, dy = e.clientY - p.y;
     p.x = e.clientX; p.y = e.clientY;
@@ -625,16 +699,15 @@ function build(base) {
       } else if (kind === 'globe') {
         aimSpin += dx * 0.006;
         aimTilt = Math.max(-1.2, Math.min(1.2, aimTilt + dy * 0.006));
-      } else {
-        var cap = PLACES[here].sway * RAD;
-        aimSwing.x = Math.max(-cap, Math.min(cap, aimSwing.x - dx * perPixel * 0.5));
-        aimSwing.y = Math.max(-cap * 0.6, Math.min(cap * 0.6, aimSwing.y + dy * perPixel * 0.5));
-        hover = true;
       }
     }
   });
-  stage.addEventListener('pointerleave', function () { hover = false; });
   stage.addEventListener('pointerup', function (e) {
+    var was = pointers.get(e.pointerId);
+    if (was && kind === 'album') {                                      // a sideways swipe turns the page
+      var across = e.clientX - was.x0;
+      if (Math.abs(across) > 40 && Math.abs(across) > 1.5 * Math.abs(e.clientY - was.y0)) step(across < 0 ? 1 : -1);
+    }
     if (pointers.delete(e.pointerId) && moved < 6 && here && !busy) {   // a plain click: on a marker or a pin?
       aimRay(e);
       var item = loaded[here];
@@ -659,13 +732,20 @@ function build(base) {
     var step = Math.max(-120, Math.min(120, e.deltaY));
     if (kind === 'walk') walk(-step * 0.0012, 0);
     else if (kind === 'globe') aimOrbit = Math.max(2.3, Math.min(4.6, aimOrbit + step * 0.003));
-    else aimZoom = Math.max(0.82, Math.min(1.12, aimZoom + step * 0.0006));
+    else {                                    // scrolling turns one page at a time
+      var now = performance.now();
+      if (now - steppedAt < 450) { scrolled = 0; return; }
+      scrolled += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      if (Math.abs(scrolled) > 40) { steppedAt = now; turnPage(scrolled > 0 ? 1 : -1); scrolled = 0; }
+    }
   }, { passive: false });
 
   var MOVES = { KeyW: 1, ArrowUp: 1, KeyS: 1, ArrowDown: 1, KeyA: 1, KeyD: 1, ArrowLeft: 1, ArrowRight: 1 };
+  var PAGES = { ArrowRight: 1, ArrowDown: 1, KeyD: 1, KeyS: 1, ArrowLeft: -1, ArrowUp: -1, KeyA: -1, KeyW: -1 };
   function onKeyDown(e) {
     if (e.key === 'Escape') { hide(); return; }
     if (e.metaKey || e.ctrlKey || e.altKey || !MOVES[e.code]) return;
+    if (kind === 'album') { e.preventDefault(); if (!e.repeat) step(PAGES[e.code]); return; }
     keys[e.code] = true; touched = true;
     e.preventDefault();
   }
@@ -714,19 +794,9 @@ function build(base) {
         var facing = focus.dot(toEye.copy(camera.position).sub(focus).normalize());
         pin.label.material.opacity = Math.max(0, Math.min(1, (facing - 0.05) / 0.25)) * Math.max(0, Math.min(1, (orbit - 1.9) / 0.4));
       });
-    } else if (kind === 'memory') {
-      var place = PLACES[here];
-      if (!hover && !calm && !busy) aimSwing.set(Math.sin(t * 0.5) * place.sway * RAD * 0.7, Math.sin(t * 0.37) * place.sway * RAD * 0.25);
-      swing.lerp(aimSwing, slow);
-      zoom += (aimZoom - zoom) * k;
-      // the camera swings on an arc around the subject, always looking at it
-      focus.set(0, 0, -place.focus);
-      camera.position.set(Math.sin(swing.x) * Math.cos(swing.y), Math.sin(swing.y), Math.cos(swing.x) * Math.cos(swing.y))
-        .multiplyScalar(place.focus * zoom).add(focus);
-      camera.lookAt(focus);
     }
     animate(t);
-    renderer.render(scene, camera);
+    if (kind !== 'album') renderer.render(scene, camera);      // an album is a flat picture laid over the view
   }
 
   // Everything that moves by itself in the walk scenes: the splat motion, the flash, the beacon, the satellite.
@@ -813,7 +883,7 @@ function build(base) {
     look: function (yawDeg, pitchDeg) { touched = true; aimYaw = yaw = -yawDeg * RAD; aimPitch = pitch = pitchDeg * RAD; },
     stand: function (x, z) { touched = true; aimPos.set(x, 0, z); pos.copy(aimPos); },
     turn: function (stopIndex) { touched = true; face(STOPS[stopIndex], true); },
-    lean: function (x, y) { hover = true; aimSwing.set(x * RAD, y * RAD); swing.copy(aimSwing); }
+    photo: function (index) { if (kind === 'album' && index >= 0) pick(index); return shot; }
   };
 }
 
